@@ -76,6 +76,7 @@ nerd-fonts
 lxappearance
 conky
 less
+python-dbus-fast
 gvfs
 gvfs-mtp
 libmtp
