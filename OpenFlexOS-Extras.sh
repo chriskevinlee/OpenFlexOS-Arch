@@ -322,6 +322,9 @@ add_repo 'qBittorrent' qbittorrent
 add_repo 'Audacity' audacity
 add_repo 'Obsidian' obsidian
 add_repo 'KDE ISO Image Writer' isoimagewriter
+add_repo 'OpenFlexOS ProjectM' openflexos-projectm
+add_repo 'OpenFlexOS ProjectM Preset Manager' openflexos-projectm-presetmanager
+add_repo 'OpenFlexOS ProjectM Extra Presets' openflexos-projectm-presets
 add_aur  'Brave(AUR)' brave-bin
 add_app  'AnyDesk(AUR)' anydesk-bin install_anydesk
 add_app  'NoMachine(AUR)' nomachine install_nomachine
