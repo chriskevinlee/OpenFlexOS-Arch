@@ -25,7 +25,7 @@ EOF'
     ;;
   n|no)
     echo "📁 Copying configs manually..."
-    # Add your config copy commands here
+    git clone https://github.com/chriskevinlee/openflexos-configs /etc/openflexos
     ;;
   *)
     echo "⚠️ Invalid response. Please enter y or n."
