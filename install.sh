@@ -63,6 +63,10 @@ select choice in "${options[@]}"; do
             bash ./modules/Miscellaneous_Configs.sh
             clear
 
+            echo ">> Running OpenFlexOS Hardware Manager Detector and offering recommended/optional packages for hardware..."
+            bash OpenFlexOS-Hardware-Manager.sh --menu
+            clear
+
             echo ">> Copy Qtile configs to users or add a new user..."
             bash ./modules/Users.sh -Q
             clear
