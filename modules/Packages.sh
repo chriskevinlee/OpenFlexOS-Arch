@@ -37,6 +37,7 @@ caja
 xarchiver
 p7zip
 unzip
+zip
 polkit-gnome
 sxiv
 qt5ct
