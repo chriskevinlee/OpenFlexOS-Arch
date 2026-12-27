@@ -9,6 +9,7 @@ sudo cp /etc/openflexos/systemd/system/openflexos-lightdm-faces.timer  /etc/syst
 PAM_FILE="/etc/pam.d/lightdm"
 PAM_LINE="session optional pam_exec.so /etc/openflexos/usr/local/bin/openflexos-lightdm-save-user"
 grep -Fxq "$PAM_LINE" "$PAM_FILE" || echo "$PAM_LINE" | sudo tee -a "$PAM_FILE" > /dev/null
+
 sudo sed -i '/^[[:space:]]*#greeter-session=/i greeter-session=web-greeter' /etc/lightdm/lightdm.conf
 sudo sed -i '/^[[:space:]]*theme[[:space:]]*=/{
 i theme = "openflexos"
