@@ -110,61 +110,97 @@ meson setup --buildtype=release build
 ninja -C build
 ninja -C build install
 
+
 PKG=web-greeter
 
 BUILD_USER=_aurbuilder
 BUILD_HOME=/tmp/${BUILD_USER}-home
 BUILD_DIR=/tmp/${PKG}-build
 
+# Clean up temporary sudo permissions on failure
+build_failed() {
+    echo "[-] $1"
+    rm -f "/etc/sudoers.d/$BUILD_USER"
+    exit 1
+}
+
 # Create temporary build user
 if ! id "$BUILD_USER" &>/dev/null; then
     echo "[+] Creating temporary build user ($BUILD_USER)"
-    useradd -r -m -d "$BUILD_HOME" -s /bin/bash "$BUILD_USER"
+    useradd -r -m -d "$BUILD_HOME" -s /bin/bash "$BUILD_USER" ||
+        build_failed "Failed to create build user."
 fi
 
-# Give that user password-less pacman rights just for building
-# (makepkg uses sudo pacman -S to pull missing deps)
+# Give temporary password-less pacman rights
 echo "[+] Temporarily allowing $BUILD_USER to run pacman without password..."
-echo "$BUILD_USER ALL=(ALL) NOPASSWD: /usr/bin/pacman" > /etc/sudoers.d/$BUILD_USER
-chmod 440 /etc/sudoers.d/$BUILD_USER
+
+echo "$BUILD_USER ALL=(ALL) NOPASSWD: /usr/bin/pacman" > "/etc/sudoers.d/$BUILD_USER"
+chmod 440 "/etc/sudoers.d/$BUILD_USER"
 
 # Prepare build directory
 rm -rf "$BUILD_DIR"
-mkdir -p "$BUILD_DIR"
+mkdir -p "$BUILD_DIR" "$BUILD_HOME"
+
 chown -R "$BUILD_USER":"$BUILD_USER" "$BUILD_DIR" "$BUILD_HOME"
 
+# Clone AUR repository
 echo "[+] Cloning AUR repo..."
-sudo -u "$BUILD_USER" bash -c "
-    cd '$BUILD_DIR'
-    git clone https://aur.archlinux.org/${PKG}.git . >/dev/null 2>&1 || true
-    git pull --ff-only || true
-"
 
-echo "[+] Building package..."
 sudo -u "$BUILD_USER" bash -c "
-    cd '$BUILD_DIR'
+    cd '$BUILD_DIR' || exit 1
+    git clone https://aur.archlinux.org/${PKG}.git .
+" || build_failed "Failed to clone AUR repository."
+
+# Build package
+echo "[+] Building package..."
+
+sudo -u "$BUILD_USER" bash -c "
+    cd '$BUILD_DIR' || exit 1
     export HOME='$BUILD_HOME'
     makepkg -s --noconfirm --skippgpcheck
-"
+" || build_failed "Failed to build $PKG."
 
-# Find the built package
-PKGFILE=$(find "$BUILD_DIR" -maxdepth 1 -type f -name "${PKG}-*.pkg.tar.*" | sort -V | tail -n1)
+# Find the built package (exclude debug and signature files)
+PKGFILE=$(find "$BUILD_DIR" -maxdepth 1 -type f \
+    -name "${PKG}-*.pkg.tar.*" \
+    ! -name "${PKG}-debug-*" \
+    ! -name "*.sig" |
+    sort -V | tail -n1)
+
+# Check that a package was produced
 if [[ -z "$PKGFILE" ]]; then
-    echo "[-] Build failed: no package produced."
-    rm -f /etc/sudoers.d/$BUILD_USER
-    userdel -r "$BUILD_USER" 2>/dev/null || true
-    exit 1
+    build_failed "Build failed: no package produced."
 fi
 
+# Install the main package
 echo "[+] Installing ${PKGFILE}..."
-pacman -U --noconfirm "$PKGFILE"
 
+pacman -U --noconfirm "$PKGFILE" ||
+    build_failed "Failed to install $PKG."
+
+# Verify installation
+if ! pacman -Q "$PKG" >/dev/null 2>&1; then
+    build_failed "$PKG is not installed!"
+fi
+
+# Verify greeter session file exists
+if [[ ! -f /usr/share/xgreeters/web-greeter.desktop ]]; then
+    build_failed "Web Greeter session file is missing!"
+fi
+
+# Clean up temporary files and user
 echo "[+] Cleaning up temporary files and user..."
-rm -rf "$BUILD_DIR" "$BUILD_HOME"
-rm -f /etc/sudoers.d/$BUILD_USER
+
+rm -f "/etc/sudoers.d/$BUILD_USER"
 userdel -r "$BUILD_USER" 2>/dev/null || true
+rm -rf "$BUILD_DIR" "$BUILD_HOME"
 
 echo "[✓] web-greeter installed successfully."
+
+
+
+
+
 
 
 ### install ohmyposh

@@ -2,8 +2,8 @@ sudo mkdir /var/lib/openflexos-lightdm
 
 sudo ln -s /etc/openflexos/usr/share/web-greeter/themes/openflexos /usr/share/web-greeter/themes/openflexos
 
-sudo ln -s /etc/systemd/system/openflexos-lightdm-faces.service /etc/systemd/system/openflexos-lightdm-faces.service
-sudo ln -s /etc/systemd/system/openflexos-lightdm-faces.timer  /etc/systemd/system/openflexos-lightdm-faces.timer
+sudo cp /etc/systemd/system/openflexos-lightdm-faces.service /etc/systemd/system/openflexos-lightdm-faces.service
+sudo cp /etc/systemd/system/openflexos-lightdm-faces.timer  /etc/systemd/system/openflexos-lightdm-faces.timer
 
 
 PAM_FILE="/etc/pam.d/lightdm"
