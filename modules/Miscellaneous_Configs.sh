@@ -1,10 +1,38 @@
-# systemctl enable sddm
-cp /usr/lib/sddm/sddm.conf.d/default.conf /etc/sddm.conf
-sed -i s/Current=/Current=openflexos-sddm-theme/ /etc/sddm.conf
-systemctl enable sddm
-ln -s /etc/openflexos/usr/share/sddm/themes/openflexos-sddm-theme /usr/share/sddm/themes/openflexos-sddm-theme
-# make a directory for sddm avitars
-mkdir -p /var/lib/AccountsService/icons/
+sudo mkdir /var/lib/openflexos-lightdm
+
+sudo ln -s /etc/openflexos/usr/share/web-greeter/themes/openflexos /usr/share/web-greeter/themes/openflexos
+
+sudo ln -s /etc/systemd/system/openflexos-lightdm-faces.service /etc/systemd/system/openflexos-lightdm-faces.service
+sudo ln -s /etc/systemd/system/openflexos-lightdm-faces.timer  /etc/systemd/system/openflexos-lightdm-faces.timer
+
+
+PAM_FILE="/etc/pam.d/lightdm"
+PAM_LINE="session optional pam_exec.so /etc/openflexos/usr/local/bin/openflexos-lightdm-save-user"
+grep -Fxq "$PAM_LINE" "$PAM_FILE" || echo "$PAM_LINE" | sudo tee -a "$PAM_FILE" > /dev/null
+sudo sed -i '/^[[:space:]]*#greeter-session=/i greeter-session=web-greeter' /etc/lightdm/lightdm.conf
+sudo sed -i '/^[[:space:]]*theme[[:space:]]*=/{
+i theme = "openflexos"
+s/^/#/
+}' /etc/lightdm/web-greeter.toml
+
+
+
+sudo systemctl daemon-reload
+sudo systemctl enable lightdm
+sudo systemctl enable openflexos-lightdm-faces.service
+sudo systemctl enable --now openflexos-lightdm-faces.timer
+
+
+
+
+
+
+
+
+
+
+
+
 
 chmod +x /etc/openflexos/usr/local/bin/*
 
