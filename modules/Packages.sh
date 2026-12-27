@@ -7,7 +7,6 @@ dmenu
 mousepad
 mpv
 xclip
-xscreensaver
 feh
 rofi
 arandr
